@@ -152,7 +152,7 @@ input[type=range]{width:100%;accent-color:var(--olive)}
         <label for="lPhone">رقم الجوال</label>
         <input id="lPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" required>
         <label for="lMember">رقم العضوية</label>
-        <input id="lMember" type="text" autocomplete="username" placeholder="DM-1001" required dir="ltr">
+        <input id="lMember" type="text" autocomplete="username" placeholder="DM-XXXXXX" required dir="ltr">
         <label for="lCode">رمز الدخول</label>
         <input id="lCode" type="password" autocomplete="current-password" required dir="ltr">
         <div style="margin-top:16px"><button class="btn" type="submit" style="width:100%">دخول</button></div>
@@ -865,6 +865,37 @@ document.addEventListener('change', async e => {
 
 // ملف العميل عند الأخصائي
 function optLabel(q, v){ if (!q.o) return v; const f = q.o.find(o => o[0] === v); return f ? f[1] : v; }
+// ملخص نصي لملف العميل — بدون الاسم ورقم الجوال افتراضيًا
+function ageFrom(dob){ const m = /^(\d{4})-(\d{2})$/.exec(dob || ''); if (!m) return null; const n = new Date(); let y = n.getFullYear() - Number(m[1]); if (n.getMonth() + 1 < Number(m[2])) y--; return y; }
+function intakeSummary(I, p, D, withId){
+  const a = I.answers || {}, ctx = { isMinor: p.isMinor }, L = [];
+  const h = Number(a.height) / 100, w = Number(a.weight), wa = Number(a.waist);
+  L.push('ملف تقييم عميل — Diet Master');
+  L.push(withId ? 'العميل: ' + p.name + ' · ' + p.phone : 'رقم العضوية: ' + p.memberNo);
+  const age = ageFrom(a.dob);
+  L.push([age != null ? 'العمر: ' + age + ' سنة' : '', a.sex ? 'الجنس: ' + (a.sex === 'female' ? 'أنثى' : 'ذكر') : '', p.isMinor ? 'قاصر (يتابع مع وليّ الأمر)' : ''].filter(Boolean).join(' · '));
+  if (h > 0 && w > 0) L.push('مؤشر كتلة الجسم (BMI): ' + (w / (h * h)).toFixed(1) + (wa > 0 ? ' · الوسط للطول (WHtR): ' + (wa / (h * 100)).toFixed(2) : ''));
+  const fl = (I.flags || []);
+  L.push('', '— التنبيهات —', fl.length ? fl.map(f => '• ' + ({ review: '[مراجعة] ', alert: '[حساسية] ', info: '[معلومة] ' }[f.level] || '') + f.text).join('\n') : 'لا توجد');
+  INTAKE.forEach(sec => {
+    const rows = [];
+    sec.qs.filter(q => !q.show || q.show(a, ctx)).forEach(q => {
+      let v;
+      if (q.t === 'counts') v = q.o.map(o => a[q.k + '_' + o[0]] ? o[1] + ' ' + a[q.k + '_' + o[0]] : '').filter(Boolean).join('، ');
+      else if (q.t === 'upload') v = a.labs_count ? a.labs_count + ' صورة (في البوابة)' : '';
+      else if (Array.isArray(a[q.k])) v = a[q.k].map(x => optLabel(q, x)).join('، ');
+      else v = a[q.k] === undefined || a[q.k] === '' ? '' : optLabel(q, String(a[q.k])) + (q.u ? ' ' + q.u : '');
+      if (q.k === 'dob' || q.k === 'city' || (q.k === 'filler')) return;
+      if (sec.title.includes('الفرز') && v === 'لا') return;
+      if (v) rows.push('• ' + q.l + ': ' + v);
+    });
+    if (sec.title.includes('الفرز') && !rows.length) rows.push('• لا توجد إجابات بـ"نعم" أو "مش متأكد"');
+    if (rows.length) L.push('', '— ' + sec.title + ' —', rows.join('\n'));
+  });
+  const cks = (D && D.checkins) || [];
+  if (cks.length > 1) { const l = cks[cks.length - 1]; L.push('', '— آخر متابعة (' + dt(l.at) + ') —', ['الوزن ' + l.weight + ' كجم', l.waist ? 'الوسط ' + l.waist + ' سم' : ''].filter(Boolean).join(' · ')); }
+  return L.join('\n');
+}
 function renderIntakeFile(I, p){
   const box = $('#intakePanel'); if (!box) return;
   if (!I || I.status === 'none' || I.status === 'draft') { box.innerHTML = `<h3>ملف العميل</h3><p class="mut small" style="margin:6px 0 0">${I && I.status === 'draft' ? 'العميل بدأ يملا الفورم ولسه ماأرسلهوش.' : 'العميل لسه مابدأش فورم التقييم.'}</p>`; return; }
@@ -887,7 +918,8 @@ function renderIntakeFile(I, p){
     <div style="margin-top:8px">${(I.flags || []).map(f => `<div class="flag ${esc(f.level)}">${esc(f.text)}</div>`).join('') || '<span class="tag ok">لا توجد تنبيهات</span>'}</div>
     <div class="row small" style="margin-top:8px;gap:16px">${bmi ? `<span>مؤشر كتلة الجسم (BMI): <b>${bmi}</b></span>` : ''}${whtr ? `<span>الوسط للطول (WHtR): <b>${whtr}</b></span>` : ''}</div>
     ${sections}
-    <div class="row" style="margin-top:12px">${!I.reviewed && (I.flags || []).some(f => f.level === 'review') ? '<button class="btn sm" data-act="intakeReviewed" type="button">تمت المراجعة</button>' : ''}<button class="btn ghost sm" data-act="intakeUpdate" type="button">اطلب من العميل تحديث الفورم</button></div>`;
+    <div class="row" style="margin-top:12px">${!I.reviewed && (I.flags || []).some(f => f.level === 'review') ? '<button class="btn sm" data-act="intakeReviewed" type="button">تمت المراجعة</button>' : ''}<button class="btn ghost sm" data-act="intakeUpdate" type="button">اطلب من العميل تحديث الفورم</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="intakeExport" type="button">تصدير الملف (واتساب / إيميل / نسخ)</button></div>`;
 }
 
 // ====== الأخصائي ======
@@ -1046,6 +1078,19 @@ async function adminClick(t){
       busy(t, true); await api('adminUpdateClient', { clientId: id, ...readClientForm(), isMinor: $('#nMinor').checked, guardianName: $('#nGuard').value }); closeModal(); toast('اتحفظ'); await loadList(); await openClient(id);
     } else if (act === 'intakeReviewed') {
       await api('adminIntakeReviewed', { clientId: id }); toast('اتسجلت المراجعة'); await loadList(); await openClient(id);
+    } else if (act === 'intakeExport') {
+      modal(`<h3>تصدير ملف العميل</h3><p class="mut small">الملخص فيه التنبيهات والقياسات وكل الإجابات. الاسم ورقم الجوال مش موجودين فيه، وبدالهم رقم العضوية، عشان لو بعته لحد يفضل العميل مجهول الهوية.</p>
+        <label class="check"><input type="checkbox" id="exId"><span>أضِف الاسم ورقم الجوال (للاستخدام الشخصي بس)</span></label>
+        <textarea id="exTxt" rows="10" style="margin-top:10px;font-size:13px" readonly></textarea>
+        <div class="row" style="margin-top:12px"><button class="btn sm" data-act="exCopy" type="button">نسخ</button><button class="btn ghost sm" data-act="exWa" type="button">واتساب</button><button class="btn ghost sm" data-act="exMail" type="button">إيميل</button><button class="btn ghost sm" data-close type="button">إغلاق</button></div>`);
+      const fill = () => { $('#exTxt').value = intakeSummary(D.intake, D.profile, D, $('#exId').checked); };
+      fill(); $('#exId').onchange = fill;
+    } else if (act === 'exCopy') {
+      const ta = $('#exTxt'); try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); } toast('اتنسخ');
+    } else if (act === 'exWa') {
+      window.open('https://wa.me/?text=' + encodeURIComponent($('#exTxt').value), '_blank', 'noopener');
+    } else if (act === 'exMail') {
+      location.href = 'mailto:?subject=' + encodeURIComponent('ملف تقييم ' + D.profile.memberNo) + '&body=' + encodeURIComponent($('#exTxt').value);
     } else if (act === 'intakeUpdate') {
       modal(`<h3>تطلب من العميل يحدّث الفورم؟</h3><p class="mut small">هيظهر له تنبيه في صفحته، وإجاباته الحالية هتفضل محفوظة يعدّل عليها.</p><div class="row" style="margin-top:14px"><button class="btn" data-act="doIntakeUpdate" type="button">اطلب التحديث</button><button class="btn ghost" data-close type="button">إلغاء</button></div>`);
     } else if (act === 'doIntakeUpdate') {
