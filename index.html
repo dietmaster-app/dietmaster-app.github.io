@@ -121,6 +121,15 @@ th{color:var(--mut);font-weight:500}
 input[type=range]{width:100%;accent-color:var(--olive)}
 .flag{padding:8px 12px;border-radius:10px;margin-top:6px;font-size:14px;border-inline-start:4px solid}
 .flag.review{background:#fdecef;border-color:#b52f4f;color:#7a1d33}.flag.alert{background:#fff4dc;border-color:#c98a00;color:#5c3f00}.flag.info{background:#e6f3f4;border-color:var(--olive);color:#08484e}
+.tipc{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--lotus);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.tipc b{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-bottom:2px}
+.supp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.supp:last-child{border-bottom:0}
+.supp.due{background:var(--blush);margin:0 -12px;padding:10px 12px;border-radius:10px}
+.sbtn{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--olive);background:#fff;color:var(--olive);cursor:pointer;white-space:nowrap}
+.sbtn[aria-pressed="true"]{background:var(--olive);color:#fff}
+.note{padding:10px 12px;border-radius:12px;margin-bottom:8px;font-size:14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.note.tipn{background:var(--card);border:1px solid var(--line)}.note.ren{background:#fff4dc;border:1px solid #f0d38a;color:#5c3f00}.note.ren.over{background:#fdecef;border-color:#f3b8c5;color:#7a1d33}
 .banner{background:var(--blush);border:1px solid var(--lemon);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 @media(max-width:820px){.grid,.grid.even{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
@@ -200,6 +209,8 @@ input[type=range]{width:100%;accent-color:var(--olive)}
         <button class="btn" data-go="checkin" type="button">سجّل متابعة الأسبوع</button>
       </div>
       <div class="banner hide" id="intakeBanner"><span>الأخصائي طلب منك تحديث فورم التقييم.</span><button class="btn sm" id="intakeReopen" type="button">تحديث الفورم</button></div>
+      <div class="tipc hide" id="tipCard"><span aria-hidden="true" style="font-size:22px">💡</span><div><b>نصيحة اليوم</b><span id="tipTxt"></span></div></div>
+      <div class="panel hide" id="suppCard"><h3>مكملات النهارده</h3><div id="suppList"></div></div>
       <div class="mc" id="mcCard"></div>
       <div class="grid">
         <div class="panel">
@@ -220,6 +231,10 @@ input[type=range]{width:100%;accent-color:var(--olive)}
           <div class="panel">
             <h3>آخر القياسات</h3>
             <div class="scroll"><table id="measTable"></table></div>
+          </div>
+          <div class="panel hide" id="subCard">
+            <h3>حالة اشتراكي</h3>
+            <p id="subTxt" class="small" style="margin:6px 0 0"></p>
           </div>
         </div>
       </div>
@@ -309,8 +324,9 @@ input[type=range]{width:100%;accent-color:var(--olive)}
   <section id="vAdmin" class="hide">
     <div class="row between" style="margin-bottom:14px">
       <div><h1>لوحة الأخصائي</h1><p class="mut" style="margin:4px 0 0">كل عملائك ومتابعاتهم في مكان واحد</p></div>
-      <button class="btn" id="newClientBtn" type="button">+ عميل جديد</button>
+      <div class="row"><button class="btn ghost" id="tipsBtn" type="button">بنك النصايح</button><button class="btn" id="newClientBtn" type="button">+ عميل جديد</button></div>
     </div>
+    <div id="notices"></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)">
       <div class="panel">
@@ -338,6 +354,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmt = n => (n === null || n === undefined || n === '') ? '—' : Number(n).toFixed(1).replace(/\.0$/, '');
 const dt = ms => new Date(ms).toLocaleDateString('ar-EG', {day:'numeric', month:'short'});
 const dtt = ms => new Date(ms).toLocaleString('ar-EG', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+const dLong = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('ar-EG', {day:'numeric', month:'long', year:'numeric'}) : '';
 const tm = ms => new Date(ms).toLocaleTimeString('ar-EG', {hour:'numeric', minute:'2-digit'});
 // العميل: يفضل مسجّل على جواله (localStorage). الأخصائي: الجلسة تنتهي بقفل المتصفح (sessionStorage).
 if (window.top === window.self) { const ac = document.getElementById('antiClickjack'); if (ac) ac.remove(); } else { try { window.top.location = window.self.location; } catch (e) {} }
@@ -464,8 +481,52 @@ function renderClient(){
   renderMC(); renderFood(); renderGallery($('#myGal'), d.photos.filter(p => p.kind === 'meal'), false);
   $('#plans').innerHTML = d.plans.length ? d.plans.slice().reverse().map(p => `<li class="row between"><div><b>${esc(p.title)}</b><br><small class="mut">${dt(p.at)}</small></div><button class="btn ghost sm" data-plan="${esc(p.id)}" type="button">تحميل PDF</button></li>`).join('') : '<li class="empty">الأخصائي لسه مارفعش نظام</li>';
   renderChat($('#cChat'), d.messages, 'client');
+  renderTip(); renderSupps(); renderSub();
   $('#pubLine').innerHTML = m.publishConsent ? 'أنت موافق على نشر نتائجك بدون هوية. <button class="link" id="withdrawPub" type="button">سحب الموافقة</button>' : '';
 }
+
+function renderTip(){
+  const t = S.dash.tip;
+  $('#tipCard').classList.toggle('hide', !t);
+  if (t) $('#tipTxt').textContent = t.text;
+}
+function nowHM(){ const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function renderSupps(){
+  const d = S.dash, sp = d.supps || [];
+  $('#suppCard').classList.toggle('hide', !sp.length);
+  if (!sp.length) return;
+  const done = new Set((d.suppLogs || []).map(l => l.suppId + '|' + l.slot)), now = nowHM();
+  const items = [];
+  sp.forEach(x => x.times.forEach(t => items.push({ x, t })));
+  items.sort((a, b) => a.t.localeCompare(b.t));
+  let due = 0;
+  $('#suppList').innerHTML = items.map(({ x, t }) => {
+    const taken = done.has(x.id + '|' + t), isDue = !taken && t <= now; if (isDue) due++;
+    return `<div class="supp${isDue ? ' due' : ''}"><div><b>${esc(x.name)}</b>${x.dose ? ' <span class="mut small">· ' + esc(x.dose) + '</span>' : ''}<br><small class="mut">الساعة ${esc(t)}${isDue ? ' · حان وقته' : ''}${x.note ? ' · ' + esc(x.note) : ''}</small></div>
+      <button class="sbtn" type="button" data-supp="${esc(x.id)}" data-slot="${esc(t)}" aria-pressed="${taken}">${taken ? 'خدته ✓' : 'خدته؟'}</button></div>`;
+  }).join('');
+  if (due && !S.suppToasted) { S.suppToasted = true; toast(due === 1 ? 'عندك مكمل حان وقته ولسه ماعلّمتش عليه' : 'عندك ' + due + ' مكملات حان وقتها'); }
+}
+function renderSub(){
+  const m = S.me, has = !!m.subEnd;
+  $('#subCard').classList.toggle('hide', !has);
+  if (!has) return;
+  const end = new Date(m.subEnd + 'T23:59:59'), left = Math.ceil((end - Date.now()) / 86400000);
+  const from = m.subStart ? 'من ' + dLong(m.subStart) + ' ' : '';
+  if (left < 0) $('#subTxt').innerHTML = `<span class="tag late">منتهي</span> انتهى اشتراكك يوم ${esc(dLong(m.subEnd))}. تواصل مع الأخصائي للتجديد.`;
+  else if (left <= 15) $('#subTxt').innerHTML = `<span class="tag new">قرّب ينتهي</span> اشتراكك ${esc(from)}لحد ${esc(dLong(m.subEnd))}. لو حابب تكمّل، كلّم الأخصائي عشان التجديد.`;
+  else $('#subTxt').innerHTML = `<span class="tag ok">ساري</span> اشتراكك ${esc(from)}لحد ${esc(dLong(m.subEnd))}.`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-supp]'); if (!b || !$('#vClient') || $('#vClient').classList.contains('hide')) return;
+  b.disabled = true;
+  try {
+    const r = await api('toggleSupp', { suppId: b.dataset.supp, slot: b.dataset.slot });
+    const L = S.dash.suppLogs = (S.dash.suppLogs || []).filter(l => !(l.suppId === b.dataset.supp && l.slot === b.dataset.slot));
+    if (r.taken) L.push({ suppId: b.dataset.supp, slot: b.dataset.slot });
+    renderSupps();
+  } catch (er) { b.disabled = false; }
+});
 
 const ST = { done: 'اتصوّرت', skipped: 'تخطّي', pending: 'مطلوبة دلوقتي', missed: 'فاتت' };
 function chips(list, upcoming){
@@ -923,7 +984,18 @@ function renderIntakeFile(I, p){
 }
 
 // ====== الأخصائي ======
-async function bootAdmin(){ show('admin'); await loadList(); }
+async function bootAdmin(){ show('admin'); await loadList(); loadNotices(); }
+async function loadNotices(){
+  let n; try { n = await api('adminNotices', {}, { quiet: true }); } catch (e) { return; }
+  const ren = n.renewals.map(r => `<div class="note ren${r.daysLeft < 0 ? ' over' : ''}"><span>🔔 ${r.daysLeft < 0 ? 'اشتراك <b>' + esc(r.name) + '</b> انتهى يوم ' + esc(dLong(r.subEnd)) : r.daysLeft === 0 ? 'اشتراك <b>' + esc(r.name) + '</b> بينتهي النهارده' : 'اشتراك <b>' + esc(r.name) + '</b> بينتهي خلال ' + r.daysLeft + ' يوم (' + esc(dLong(r.subEnd)) + ')'}</span><button class="btn ghost sm" type="button" data-client="${esc(r.id)}">فتح</button></div>`).join('');
+  $('#notices').innerHTML = ren + (n.tip ? `<div class="note tipn"><span>💡 تم نشر النصيحة اليومية (${n.tip.n} من ${n.tip.of})، وهي: ${esc(n.tip.text)}</span></div>` : '');
+}
+$('#tipsBtn').onclick = async () => {
+  let r; try { r = await api('adminGetTips'); } catch (e) { return; }
+  modal(`<h2>بنك النصايح</h2><p class="mut small">كل سطر = نصيحة. بتظهر نصيحة واحدة كل يوم لكل العملاء بالترتيب، وبعد آخر واحدة بيبدأ من الأول. ${r.custom ? '' : 'دي المسودة المبدئية (60 نصيحة).'}</p>
+    <textarea id="tipsTxt" rows="14" style="font-size:14px">${esc(r.tips.join('\n'))}</textarea>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="saveTips" type="button">حفظ</button><button class="btn ghost" data-close type="button">إلغاء</button></div>`);
+};
 async function loadList(){ S.admin.list = await api('adminListClients'); renderList(); }
 
 function status(c){
@@ -945,7 +1017,7 @@ function renderList(){
   const list = cs.filter(c => !q || String(c.name).toLowerCase().includes(q) || String(c.memberNo).toLowerCase().includes(q))
     .sort((a, b) => (a.status === 'active' ? 0 : 1) - (b.status === 'active' ? 0 : 1) || (b.daysSince ?? 99) - (a.daysSince ?? 99));
   $('#clients').innerHTML = list.length ? list.map(c => { const s = status(c); return `<button class="client" data-client="${esc(c.id)}" aria-current="${c.id === S.admin.sel}" type="button">
-    <span class="av">${esc(String(c.name || '?')[0])}</span><span><b>${esc(c.name)}${c.unreadFromClient ? ' •' : ''}</b><small>${esc(c.memberNo)} · ${c.lastWeight != null ? fmt(c.lastWeight) + ' كجم' : 'بدون متابعة'}${c.photosToReview ? ' · ' + c.photosToReview + ' صورة' : ''}${c.needsReview ? ' · <span style="color:#b52f4f">فورم يحتاج مراجعة</span>' : ''}</small></span>
+    <span class="av">${esc(String(c.name || '?')[0])}</span><span><b>${esc(c.name)}${c.unreadFromClient ? ' •' : ''}</b><small>${esc(c.memberNo)} · ${c.lastWeight != null ? fmt(c.lastWeight) + ' كجم' : 'بدون متابعة'}${c.photosToReview ? ' · ' + c.photosToReview + ' صورة' : ''}${c.needsReview ? ' · <span style="color:#b52f4f">فورم يحتاج مراجعة</span>' : ''}${c.subDaysLeft != null && c.subDaysLeft <= 15 ? ' · <span style="color:' + (c.subDaysLeft < 0 ? '#b52f4f' : '#8a5a00') + '">' + (c.subDaysLeft < 0 ? 'الاشتراك منتهي' : 'باقي ' + c.subDaysLeft + ' يوم') + '</span>' : ''}</small></span>
     <span class="tag ${s[0]}">${esc(s[1])}</span></button>`; }).join('') : '<p class="empty">مفيش عملاء لسه</p>';
 }
 $('#q').oninput = renderList;
@@ -973,6 +1045,26 @@ function renderDetail(){
       <button class="btn ghost sm" data-act="status" type="button">${p.status === 'active' ? 'إيقاف الحساب' : 'تفعيل الحساب'}</button>
       <button class="btn ghost sm" data-act="delete" type="button" style="color:var(--pom)">حذف البيانات</button>
     </div>
+  </div>
+  <div class="panel">
+    <div class="row between"><h3>مدة المتابعة</h3>${p.subDaysLeft != null ? `<span class="tag ${p.subDaysLeft < 0 ? 'late' : p.subDaysLeft <= 15 ? 'new' : 'ok'}">${p.subDaysLeft < 0 ? 'منتهي' : 'باقي ' + p.subDaysLeft + ' يوم'}</span>` : ''}</div>
+    <div class="f2" style="margin-top:6px">
+      <div><label for="sStart">تاريخ البداية</label><input id="sStart" type="date" value="${esc(p.subStart)}"></div>
+      <div><label for="sEnd">تاريخ النهاية</label><input id="sEnd" type="date" value="${esc(p.subEnd)}"></div>
+      <div><label for="sPaid">المبلغ المدفوع (يظهر لك بس)</label><input id="sPaid" type="number" min="0" step="1" inputmode="decimal" value="${p.paid ?? ''}"></div>
+    </div>
+    <div style="margin-top:8px"><button class="btn sm" data-act="saveSub" type="button">حفظ مدة المتابعة</button></div>
+  </div>
+  <div class="panel">
+    <div class="row between"><h3>المكملات</h3>${D.suppStats && D.suppStats.pct != null ? `<span class="small mut">الالتزام آخر 7 أيام: <b>${D.suppStats.pct}%</b> (${D.suppStats.taken} من ${D.suppStats.expected})</span>` : ''}</div>
+    <ul class="list">${(D.supps || []).map(x => `<li class="row between"><span><b>${esc(x.name)}</b>${x.dose ? ' · ' + esc(x.dose) : ''}<br><small class="mut">${x.times.map(esc).join(' · ')}${x.note ? ' · ' + esc(x.note) : ''}</small></span><button class="btn ghost sm" data-act="delSupp" data-id="${esc(x.id)}" type="button" style="color:var(--pom)">حذف</button></li>`).join('') || '<li class="empty">مفيش مكملات</li>'}</ul>
+    <div class="f2" style="margin-top:8px">
+      <div><label for="spName">اسم المكمل</label><input id="spName" type="text" maxlength="60" placeholder="مثال: فيتامين د"></div>
+      <div><label for="spDose">الجرعة</label><input id="spDose" type="text" maxlength="60" placeholder="مثال: كبسولة"></div>
+      <div><label for="spTimes">المواعيد</label><input id="spTimes" type="text" dir="ltr" placeholder="09:00, 21:00"></div>
+      <div><label for="spNote">ملاحظة (اختياري)</label><input id="spNote" type="text" maxlength="200" placeholder="مثال: بعد الأكل"></div>
+    </div>
+    <div style="margin-top:8px"><button class="btn sm" data-act="addSupp" type="button">إضافة مكمل</button></div>
   </div>
   <div class="panel" id="intakePanel"></div>
   <div class="panel">
@@ -1078,6 +1170,14 @@ async function adminClick(t){
       busy(t, true); await api('adminUpdateClient', { clientId: id, ...readClientForm(), isMinor: $('#nMinor').checked, guardianName: $('#nGuard').value }); closeModal(); toast('اتحفظ'); await loadList(); await openClient(id);
     } else if (act === 'intakeReviewed') {
       await api('adminIntakeReviewed', { clientId: id }); toast('اتسجلت المراجعة'); await loadList(); await openClient(id);
+    } else if (act === 'saveSub') {
+      busy(t, true); await api('adminUpdateClient', { clientId: id, subStart: $('#sStart').value, subEnd: $('#sEnd').value, paid: $('#sPaid').value }); toast('اتحفظت مدة المتابعة'); await loadList(); loadNotices(); await openClient(id);
+    } else if (act === 'addSupp') {
+      busy(t, true); await api('adminAddSupp', { clientId: id, name: $('#spName').value, dose: $('#spDose').value, times: $('#spTimes').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), note: $('#spNote').value }); toast('اتضاف المكمل'); await openClient(id);
+    } else if (act === 'delSupp') {
+      await api('adminDeleteSupp', { clientId: id, suppId: t.dataset.id }); toast('اتحذف'); await openClient(id);
+    } else if (act === 'saveTips') {
+      busy(t, true); const r = await api('adminSaveTips', { tips: $('#tipsTxt').value.split('\n') }); closeModal(); toast('اتحفظ ' + r.count + ' نصيحة'); loadNotices();
     } else if (act === 'intakeExport') {
       modal(`<h3>تصدير ملف العميل</h3><p class="mut small">الملخص فيه التنبيهات والقياسات وكل الإجابات. الاسم ورقم الجوال مش موجودين فيه، وبدالهم رقم العضوية، عشان لو بعته لحد يفضل العميل مجهول الهوية.</p>
         <label class="check"><input type="checkbox" id="exId"><span>أضِف الاسم ورقم الجوال (للاستخدام الشخصي بس)</span></label>
