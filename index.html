@@ -130,12 +130,21 @@ input[type=range]{width:100%;accent-color:var(--olive)}
 .sbtn[aria-pressed="true"]{background:var(--olive);color:#fff}
 .note{padding:10px 12px;border-radius:12px;margin-bottom:8px;font-size:14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .note.tipn{background:var(--card);border:1px solid var(--line)}.note.ren{background:#fff4dc;border:1px solid #f0d38a;color:#5c3f00}.note.ren.over{background:#fdecef;border-color:#f3b8c5;color:#7a1d33}
+.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.hubb{position:relative;font:inherit;text-align:start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 14px 14px;min-height:132px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--ink)}
+.hubb:hover{border-color:var(--hc)}.hubb:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.hubb .ic{width:46px;height:46px;border-radius:14px;background:var(--hc);display:flex;align-items:center;justify-content:center}
+.hubb .ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hubb b{font-size:16px;margin-top:4px}.hubb small{color:var(--mut);font-size:13px;line-height:1.4}
+.hbadge{position:absolute;top:10px;inset-inline-end:10px;min-width:24px;height:24px;border-radius:12px;background:var(--pom);color:#fff;font-style:normal;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 7px}
+.hubline{margin:0 0 12px;font-weight:600}
+.phead{display:flex;align-items:center;gap:12px;margin-bottom:14px}.phead h1{margin:0;font-size:22px}
+.back{font:inherit;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--olive);min-height:40px}
+.task h2{margin:0}.done-line{color:var(--ok);font-weight:600}
 .banner{background:var(--blush);border:1px solid var(--lemon);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 @media(max-width:820px){.grid,.grid.even{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
-#clientTabs{position:fixed;bottom:0;inset-inline:0;background:#fff;margin:0;z-index:5;justify-content:space-around;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0);flex-wrap:nowrap}
-#clientTabs button{flex:1;border-bottom:0;border-top:3px solid transparent;font-size:13px;padding:10px 2px}
-#clientTabs button[aria-selected=true]{border-top-color:var(--pom)}
 .fig{min-height:230px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -195,23 +204,27 @@ input[type=range]{width:100%;accent-color:var(--olive)}
 
   <!-- العميل -->
   <section id="vClient" class="hide">
-    <nav class="tabs" id="clientTabs" role="tablist">
-      <button role="tab" data-t="home" aria-selected="true">الرئيسية</button>
-      <button role="tab" data-t="checkin" aria-selected="false">المتابعة</button>
-      <button role="tab" data-t="food" aria-selected="false">الأكل</button>
-      <button role="tab" data-t="plan" aria-selected="false">خطتي</button>
-      <button role="tab" data-t="chat" aria-selected="false">الرسائل</button>
-    </nav>
 
     <div data-p="home">
-      <div class="row between" style="margin-bottom:12px">
-        <div><h1 id="hi"></h1><p class="mut" id="hiSub" style="margin:4px 0 0"></p></div>
-        <button class="btn" data-go="checkin" type="button">سجّل متابعة الأسبوع</button>
+      <div style="margin-bottom:12px">
+        <h1 id="hi"></h1><p class="mut" id="hiSub" style="margin:4px 0 0"></p>
       </div>
       <div class="banner hide" id="intakeBanner"><span>الأخصائي طلب منك تحديث فورم التقييم.</span><button class="btn sm" id="intakeReopen" type="button">تحديث الفورم</button></div>
-      <div class="tipc hide" id="tipCard"><span aria-hidden="true" style="font-size:22px">💡</span><div><b>نصيحة اليوم</b><span id="tipTxt"></span></div></div>
-      <div class="panel hide" id="suppCard"><h3>مكملات النهارده</h3><div id="suppList"></div></div>
-      <div class="mc" id="mcCard"></div>
+      <p class="hubline" id="hubLine"></p>
+      <nav class="hub" aria-label="أقسام البوابة">
+        <button class="hubb" data-go="progress" type="button" style="--hc:#0a7c86"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/><path d="M18 8h-3M18 8v3"/></svg></span><b>قياساتي وتقدّمي</b><small id="hs-progress"></small></button>
+        <button class="hubb" data-go="plan" type="button" style="--hc:#c8385a"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 11h7M8.5 15h5"/></svg></span><b>نظامي الغذائي</b><small id="hs-plan"></small></button>
+        <button class="hubb" data-go="tasks" type="button" style="--hc:#b26a00"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg></span><b>مهام اليوم</b><small id="hs-tasks"></small><i class="hbadge hide" id="hb-tasks"></i></button>
+        <button class="hubb" data-go="food" type="button" style="--hc:#2e7d4f"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg></span><b>سجل أكلي</b><small id="hs-food"></small></button>
+        <button class="hubb" data-go="chat" type="button" style="--hc:#3c5aa6"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></span><b>الرسائل</b><small id="hs-chat"></small><i class="hbadge hide" id="hb-chat"></i></button>
+        <button class="hubb" data-go="profile" type="button" style="--hc:#5b4a8a"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><b>ملفي</b><small id="hs-profile"></small></button>
+        <button class="hubb" data-go="tips" type="button" style="--hc:#c8385a"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span><b>نصيحة اليوم</b><small id="hs-tips"></small></button>
+        <button class="hubb" data-go="photos" type="button" style="--hc:#0a7c86"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span><b>صوري</b><small id="hs-photos"></small></button>
+      </nav>
+    </div>
+
+    <div data-p="progress" class="hide">
+      <div class="phead"><button class="back" data-go="home" type="button">‹ الرئيسية</button><h1>قياساتي وتقدّمي</h1></div>
       <div class="grid">
         <div class="panel">
           <h2>منحنى الوزن</h2>
@@ -225,22 +238,11 @@ input[type=range]{width:100%;accent-color:var(--olive)}
             <small class="mut" id="goalTxt"></small>
           </div>
           <div class="panel">
-            <h3>ملاحظة الأخصائي</h3>
-            <p id="coachNote" style="margin:6px 0 0;white-space:pre-wrap"></p>
-          </div>
-          <div class="panel">
             <h3>آخر القياسات</h3>
             <div class="scroll"><table id="measTable"></table></div>
           </div>
-          <div class="panel hide" id="subCard">
-            <h3>حالة اشتراكي</h3>
-            <p id="subTxt" class="small" style="margin:6px 0 0"></p>
-          </div>
         </div>
       </div>
-    </div>
-
-    <div data-p="checkin" class="hide">
       <div class="grid">
         <form class="panel" id="ciForm">
           <h2>متابعة الأسبوع</h2>
@@ -276,47 +278,99 @@ input[type=range]{width:100%;accent-color:var(--olive)}
       </div>
     </div>
 
-    <div data-p="food" class="hide">
-      <div class="grid">
-        <div class="panel">
-          <h2>سجل الأكل</h2>
-          <form id="foodForm">
-            <div class="f2">
-              <div><label for="foDay">اليوم</label><select id="foDay"><option value="today">النهارده</option><option value="yesterday">امبارح</option></select></div>
-              <div><label for="foMeal">الوجبة</label><select id="foMeal"><option>الفطار</option><option>سناك</option><option>الغدا</option><option>العشا</option><option>مشروب</option></select></div>
-              <div><label for="foTime">الوقت</label><input id="foTime" type="time"></div>
-              <div><label for="foHunger">الجوع قبل الأكل</label><select id="foHunger"><option value="">—</option><option value="1">1 شبعان</option><option value="2">2</option><option value="3">3 عادي</option><option value="4">4</option><option value="5">5 جعان جدًا</option></select></div>
-            </div>
-            <label for="foItems">أكلت إيه؟</label>
-            <textarea id="foItems" rows="2" maxlength="500" placeholder="مثال: 2 بيض مسلوق، توست أسمر، خيار" required></textarea>
-            <div style="margin-top:12px" class="row"><button class="btn" type="submit">إضافة</button>
-              <label class="btn ghost" for="mealFile" style="margin:0">صوّر وجبة</label>
-              <input id="mealFile" class="hide" type="file" accept="image/*" capture="environment"></div>
-          </form>
-          <div id="foodDays"></div>
-        </div>
-        <div class="panel">
-          <h3>صور الوجبات</h3>
-          <div class="gal" id="myGal"></div>
-        </div>
-      </div>
-    </div>
-
     <div data-p="plan" class="hide">
+      <div class="phead"><button class="back" data-go="home" type="button">‹ الرئيسية</button><h1>نظامي الغذائي</h1></div>
       <div class="panel" style="max-width:720px">
         <h2>أنظمتي الغذائية</h2>
         <ul class="list" id="plans"></ul>
       </div>
+      <div class="panel" style="max-width:720px">
+        <h3>ملاحظة الأخصائي</h3>
+        <p id="coachNote" style="margin:6px 0 0;white-space:pre-wrap"></p>
+      </div>
+    </div>
+
+    <div data-p="tasks" class="hide">
+      <div class="phead"><button class="back" data-go="home" type="button">‹ الرئيسية</button><h1>مهام اليوم</h1></div>
+      <p class="mut small" style="margin:0 0 12px">المهام دي بتساعد الأخصائي يتابعك أول بأول. الصور اختيارية، ولو مش حابب تصوّر، تقدر تكتب اللي عملته بس.</p>
+      <div class="panel task" id="taskMeal"></div>
+      <div class="panel task" id="taskWorkout">
+        <div class="row between"><h2>إثبات الرياضة</h2><span class="tag" id="wkTag"></span></div>
+        <p class="small" id="wkReq" style="margin:6px 0 0"></p>
+        <ul class="list" id="wkToday"></ul>
+        <form id="wkForm">
+          <div class="f2">
+            <div><label for="wkAct">النشاط</label><select id="wkAct"><option>مشي</option><option>جري</option><option>تمرين مقاومة</option><option>كارديو</option><option>سباحة</option><option>كرة</option><option>أخرى</option></select></div>
+            <div><label for="wkMin">المدة (دقيقة)</label><input id="wkMin" type="number" min="1" max="600" inputmode="numeric" required></div>
+          </div>
+          <label for="wkNote">ملاحظة (اختياري)</label>
+          <input id="wkNote" type="text" maxlength="300" placeholder="مثال: ٦ آلاف خطوة">
+          <label for="wkFile">صورة إثبات (اختياري)</label>
+          <input id="wkFile" type="file" accept="image/*">
+          <p class="small" style="margin:6px 0 0;color:var(--pom)">صوّر شاشة الساعة أو تطبيق الرياضة، أو المكان والأجهزة. ماتصوّرش نفسك.</p>
+          <label class="check hide" id="wkConfirmWrap"><input type="checkbox" id="wkConfirm"><span>أؤكد إن الصورة مفيهاش أي شخص، لا أنا ولا غيري.</span></label>
+          <div style="margin-top:12px"><button class="btn" type="submit">تسجيل</button></div>
+        </form>
+      </div>
+      <div class="panel hide" id="suppCard"><h2>مكملات النهارده</h2><div id="suppList"></div></div>
+    </div>
+
+    <div data-p="food" class="hide">
+      <div class="phead"><button class="back" data-go="home" type="button">‹ الرئيسية</button><h1>سجل أكلي</h1></div>
+      <div class="panel" style="max-width:820px">
+        <form id="foodForm">
+          <div class="f2">
+            <div><label for="foDay">اليوم</label><select id="foDay"><option value="today">النهارده</option><option value="yesterday">امبارح</option></select></div>
+            <div><label for="foMeal">الوجبة</label><select id="foMeal"><option>الفطار</option><option>سناك</option><option>الغدا</option><option>العشا</option><option>مشروب</option></select></div>
+            <div><label for="foTime">الوقت</label><input id="foTime" type="time"></div>
+            <div><label for="foHunger">الجوع قبل الأكل</label><select id="foHunger"><option value="">—</option><option value="1">1 شبعان</option><option value="2">2</option><option value="3">3 عادي</option><option value="4">4</option><option value="5">5 جعان جدًا</option></select></div>
+          </div>
+          <label for="foItems">أكلت إيه؟</label>
+          <textarea id="foItems" rows="2" maxlength="500" placeholder="مثال: 2 بيض مسلوق، توست أسمر، خيار" required></textarea>
+          <div style="margin-top:12px" class="row"><button class="btn" type="submit">إضافة</button></div>
+        </form>
+        <div id="foodDays"></div>
+      </div>
     </div>
 
     <div data-p="chat" class="hide">
+      <div class="phead"><button class="back" data-go="home" type="button">‹ الرئيسية</button><h1>الرسائل</h1></div>
       <div class="panel" style="max-width:720px">
-        <h2>الرسائل مع الأخصائي</h2>
-        <p class="mut small">الرد خلال أوقات العمل. في الطوارئ اتصل بالإسعاف 997.</p>
-        <p class="small" id="pubLine"></p>
+        <p class="mut small" style="margin-top:0">الرد خلال أوقات العمل. في الطوارئ اتصل بالإسعاف 997.</p>
         <div class="chat" id="cChat"></div>
         <form class="compose" id="cCompose"><input id="cMsg" type="text" maxlength="1000" placeholder="اكتب رسالتك" aria-label="رسالة"><button class="btn" type="submit">إرسال</button></form>
       </div>
+    </div>
+
+    <div data-p="profile" class="hide">
+      <div class="phead"><button class="back" data-go="home" type="button">‹ الرئيسية</button><h1>ملفي</h1></div>
+      <div class="panel" style="max-width:720px"><h2>بياناتي</h2><ul class="list" id="pfInfo"></ul></div>
+      <div class="panel hide" id="subCard" style="max-width:720px">
+        <h3>حالة اشتراكي</h3>
+        <p id="subTxt" class="small" style="margin:6px 0 0"></p>
+      </div>
+      <div class="panel" style="max-width:720px">
+        <h3>فورم التقييم</h3>
+        <p class="small mut" style="margin:6px 0 10px">لو حصل تغيير في صحتك أو أدويتك، حدّث الفورم عشان الأخصائي يعرف.</p>
+        <button class="btn ghost sm" id="pfIntake" type="button">مراجعة وتحديث الفورم</button>
+      </div>
+      <div class="panel" style="max-width:720px">
+        <h3>الخصوصية</h3>
+        <p class="small" id="pubLine" style="margin:6px 0"></p>
+        <a class="small" href="terms.html" target="_blank" rel="noopener">شروط الاستخدام وسياسة الخصوصية</a>
+        <div style="margin-top:14px"><button class="btn ghost sm" id="pfLogout" type="button">تسجيل الخروج</button></div>
+      </div>
+    </div>
+
+    <div data-p="tips" class="hide">
+      <div class="phead"><button class="back" data-go="home" type="button">‹ الرئيسية</button><h1>نصيحة اليوم</h1></div>
+      <div class="tipc hide" id="tipCard" style="max-width:720px"><span aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c8385a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span><div><b>نصيحة النهارده</b><span id="tipTxt" style="font-size:17px"></span></div></div>
+      <div class="panel" style="max-width:720px"><h3>نصايح الأيام اللي فاتت</h3><ul class="list" id="tipsList"></ul></div>
+    </div>
+
+    <div data-p="photos" class="hide">
+      <div class="phead"><button class="back" data-go="home" type="button">‹ الرئيسية</button><h1>صوري</h1></div>
+      <div class="panel"><div class="gal" id="myGal"></div></div>
     </div>
   </section>
 
@@ -448,12 +502,71 @@ async function bootClient(){
 async function loadDash(){ S.dash = await api('dashboard'); renderClient(); }
 
 function tab(t){
-  $$('#clientTabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
   $$('#vClient [data-p]').forEach(p => p.classList.toggle('hide', p.dataset.p !== t));
-  if (t === 'chat') { const c = $('#cChat'); c.scrollTop = c.scrollHeight; }
+  if (t === 'chat') { const c = $('#cChat'); c.scrollTop = c.scrollHeight; markSeen(); }
+  if (t === 'home' && S.dash) renderHub();
+  if (t === 'progress' && S.dash) chart($('#cSvg'), S.dash.checkins.map(c => ({ at: c.at, w: c.weight })), S.me.goalWeight);
   window.scrollTo({top:0});
 }
-$$('#clientTabs [role=tab]').forEach(b => b.onclick = () => tab(b.dataset.t));
+const seenKey = () => 'dm_seen_' + (S.me && S.me.memberNo);
+function markSeen(){ const m = (S.dash.messages || []).filter(x => x.from !== 'client'); store.set(seenKey(), String(m.length ? m[m.length - 1].at : Date.now())); renderHub(); }
+const TZ = 180 * 60000;
+const dayOf = ms => new Date(Number(ms) + TZ).toISOString().slice(0, 10);
+function taskState(){
+  const d = S.dash, today = d.today;
+  const mealDone = d.photos.some(p => p.kind === 'meal' && dayOf(p.at) === today);
+  const wkToday = (d.workouts || []).filter(w => w.day === today);
+  const done = new Set((d.suppLogs || []).map(l => l.suppId + '|' + l.slot)), now = nowHM();
+  let suppDue = 0, suppAll = 0;
+  (d.supps || []).forEach(x => x.times.forEach(t => { suppAll++; if (!done.has(x.id + '|' + t) && t <= now) suppDue++; }));
+  const wkWeek = new Set((d.workouts || []).filter(w => Date.parse(today) - Date.parse(w.day) < 7 * 86400000).map(w => w.day)).size;
+  const left = (mealDone ? 0 : 1) + (wkToday.length ? 0 : 1) + suppDue;
+  return { mealDone, wkToday, wkWeek, suppDue, suppAll, left };
+}
+function renderHub(){
+  const m = S.me, d = S.dash, ts = taskState();
+  const cks = d.checkins, last = cks[cks.length - 1];
+  const stale = !last || Date.now() - last.at > 7 * 86400000;
+  $('#hs-progress').textContent = stale ? 'وقت متابعة الأسبوع' : 'آخر وزن ' + fmt(last.weight) + ' كجم';
+  $('#hs-plan').textContent = d.plans.length ? (d.plans.length === 1 ? 'نظام واحد' : d.plans.length + ' أنظمة') : 'لسه مفيش نظام';
+  $('#hs-tasks').textContent = ts.left ? 'باقي ' + ts.left + (ts.left === 1 ? ' مهمة' : ' مهام') : 'خلّصت مهام النهارده';
+  $('#hb-tasks').textContent = ts.left; $('#hb-tasks').classList.toggle('hide', !ts.left);
+  const nFood = d.foodLogs.filter(f => f.day === d.today).length;
+  $('#hs-food').textContent = nFood ? nFood + ' تسجيل النهارده' : 'سجّل أكلك النهارده';
+  const seen = Number(store.get(seenKey()) || 0);
+  const unread = d.messages.filter(x => x.from !== 'client' && x.at > seen).length;
+  $('#hs-chat').textContent = unread ? (unread === 1 ? 'رسالة جديدة' : unread + ' رسائل جديدة') : 'كلّم الأخصائي';
+  $('#hb-chat').textContent = unread; $('#hb-chat').classList.toggle('hide', !unread);
+  let sub = 'بياناتي واشتراكي';
+  if (m.subEnd) { const left = Math.ceil((new Date(m.subEnd + 'T23:59:59') - Date.now()) / 86400000); sub = left < 0 ? 'الاشتراك منتهي' : left <= 15 ? 'الاشتراك قرّب ينتهي' : 'الاشتراك ساري'; }
+  $('#hs-profile').textContent = sub;
+  $('#hs-tips').textContent = d.tip ? d.tip.text.slice(0, 38) + (d.tip.text.length > 38 ? '…' : '') : '';
+  $('#hs-photos').textContent = d.photos.length ? d.photos.length + ' صورة' : 'لسه مفيش صور';
+  const h = new Date().getHours();
+  $('#hubLine').textContent = (h < 12 ? 'صباح الخير' : 'مساء الخير') + (ts.left ? '، باقي لك ' + (ts.left === 1 ? 'مهمة واحدة' : ts.left + ' مهام') + ' النهارده.' : '، خلّصت مهام النهارده.');
+}
+function renderTasks(){
+  const d = S.dash, ts = taskState();
+  $('#taskMeal').innerHTML = ts.mealDone
+    ? `<div class="row between"><h2>صورة وجبة</h2><span class="tag ok">تم</span></div><p class="done-line" style="margin:8px 0 0">اترفعت صورة وجبة النهارده. شكرًا!</p>`
+    : `<div class="row between"><h2>صورة وجبة</h2><span class="tag new">مطلوب النهارده</span></div><p class="small" style="margin:6px 0 10px">صوّر وجبة واحدة من وجبات النهارده قبل ما تاكلها.</p>
+       <label class="btn" for="taskMealFile" style="margin:0">صوّر وجبة</label><input id="taskMealFile" class="hide" type="file" accept="image/*" capture="environment">`;
+  const req = d.exerciseTask ? 'المطلوب منك: ' + d.exerciseTask : 'سجّل أي نشاط عملته النهارده: مشي، تمرين، أو غيره.';
+  $('#wkReq').textContent = req + (d.exerciseDays ? ' (' + d.exerciseDays + ' أيام في الأسبوع)' : '');
+  $('#wkTag').className = 'tag ' + (ts.wkToday.length ? 'ok' : 'new');
+  $('#wkTag').textContent = ts.wkToday.length ? 'تم النهارده' : (d.exerciseDays ? ts.wkWeek + ' من ' + d.exerciseDays + ' هذا الأسبوع' : 'مطلوب النهارده');
+  $('#wkToday').innerHTML = ts.wkToday.map(w => `<li class="row between"><span><b>${esc(w.activity)}</b> · ${fmt(w.minutes)} دقيقة${w.note ? '<br><small class="mut">' + esc(w.note) + '</small>' : ''}${w.photoId ? ' <small class="mut">· بصورة</small>' : ''}</span><button class="x" type="button" data-delwk="${esc(w.id)}" aria-label="حذف">×</button></li>`).join('');
+  renderSupps();
+}
+function renderProfile(){
+  const m = S.me;
+  $('#pfInfo').innerHTML = [['الاسم', m.name], ['رقم العضوية', m.memberNo], ['الهدف', m.goal || '—'], ['الطول', m.height ? fmt(m.height) + ' سم' : '—']]
+    .map(r => `<li class="row between"><span class="mut">${r[0]}</span><b>${esc(String(r[1] ?? '—'))}</b></li>`).join('');
+}
+function renderTipsList(){
+  const L = S.dash.tipsRecent || [];
+  $('#tipsList').innerHTML = L.slice(1).map(t => `<li><small class="mut">${t.daysAgo === 1 ? 'امبارح' : 'من ' + t.daysAgo + ' أيام'}</small><br>${esc(t.text)}</li>`).join('') || '<li class="empty">مفيش نصايح سابقة لسه</li>';
+}
 
 function renderClient(){
   const m = S.me, d = S.dash, cks = d.checkins;
@@ -478,10 +591,10 @@ function renderClient(){
   if (last && !$('#fW').value) $('#fW').value = last.weight;
   $('#progWrap').classList.toggle('hide', !!m.isMinor);
   $('#ciHist').innerHTML = cks.length ? cks.slice().reverse().map(c => `<li><div class="row between"><b>${dt(c.at)}</b><span>${fmt(c.weight)} كجم${c.adherence != null ? ' · التزام ' + fmt(c.adherence) + '%' : ''}</span></div>${c.note ? `<small class="mut">${esc(c.note)}</small>` : ''}</li>`).join('') : '<li class="empty">لسه مفيش متابعات</li>';
-  renderMC(); renderFood(); renderGallery($('#myGal'), d.photos.filter(p => p.kind === 'meal'), false);
+  renderFood(); renderGallery($('#myGal'), d.photos, false);
   $('#plans').innerHTML = d.plans.length ? d.plans.slice().reverse().map(p => `<li class="row between"><div><b>${esc(p.title)}</b><br><small class="mut">${dt(p.at)}</small></div><button class="btn ghost sm" data-plan="${esc(p.id)}" type="button">تحميل PDF</button></li>`).join('') : '<li class="empty">الأخصائي لسه مارفعش نظام</li>';
   renderChat($('#cChat'), d.messages, 'client');
-  renderTip(); renderSupps(); renderSub();
+  renderTip(); renderSub(); renderTasks(); renderProfile(); renderTipsList(); renderHub();
   $('#pubLine').innerHTML = m.publishConsent ? 'أنت موافق على نشر نتائجك بدون هوية. <button class="link" id="withdrawPub" type="button">سحب الموافقة</button>' : '';
 }
 
@@ -524,7 +637,7 @@ document.addEventListener('click', async e => {
     const r = await api('toggleSupp', { suppId: b.dataset.supp, slot: b.dataset.slot });
     const L = S.dash.suppLogs = (S.dash.suppLogs || []).filter(l => !(l.suppId === b.dataset.supp && l.slot === b.dataset.slot));
     if (r.taken) L.push({ suppId: b.dataset.supp, slot: b.dataset.slot });
-    renderSupps();
+    renderSupps(); renderHub();
   } catch (er) { b.disabled = false; }
 });
 
@@ -534,7 +647,7 @@ function chips(list, upcoming){
     (upcoming ? `<span class="chip">باقي ${upcoming} طلب الأسبوع ده</span>` : '');
 }
 function renderMC(){
-  const d = S.dash, p = d.mealChecks.find(k => k.status === 'pending'), card = $('#mcCard');
+  const d = S.dash, p = d.mealChecks.find(k => k.status === 'pending'), card = $('#mcCard'); if (!card) return;
   card.classList.toggle('idle', !p);
   card.innerHTML = p
     ? `<h2>تشييك عشوائي: صوّر ${esc(p.meal)} بتاعك</h2><p style="margin:4px 0 10px">متاح لحد ${tm(p.deadline)}. الصورة بتروح للأخصائي.</p>
@@ -565,7 +678,7 @@ function renderChat(box, msgs, me){
 function renderGallery(box, photos, admin){
   const FB = { ok: ['ok','مطابق للخطة'], fix: ['late','محتاج تعديل'], '': ['new','بانتظار المراجعة'] };
   box.innerHTML = photos.length ? photos.slice().reverse().map(p => `<figure class="ph"><div class="phimg" data-photo="${esc(p.id)}">${S.photoCache[p.id] ? `<img src="${S.photoCache[p.id]}" alt="">` : 'اضغط للعرض'}</div>
-    <figcaption><b>${esc(p.kind === 'progress' ? 'صورة تقدّم' : p.kind === 'lab' ? 'تحاليل' : (p.meal || 'وجبة'))}</b> · ${dt(p.at)}${p.requested ? ' · طلب عشوائي' : ''}<br><span class="tag ${FB[p.feedback || ''][0]}">${FB[p.feedback || ''][1]}</span></figcaption>
+    <figcaption><b>${esc(p.kind === 'progress' ? 'صورة تقدّم' : p.kind === 'lab' ? 'تحاليل' : p.kind === 'workout' ? 'رياضة: ' + (p.meal || '') : (p.meal || 'وجبة'))}</b> · ${dt(p.at)}${p.requested ? ' · طلب عشوائي' : ''}<br><span class="tag ${FB[p.feedback || ''][0]}">${FB[p.feedback || ''][1]}</span></figcaption>
     ${admin ? `<div class="fbb"><button type="button" data-fb="ok" data-id="${esc(p.id)}">مطابق</button><button type="button" data-fb="fix" data-id="${esc(p.id)}">تعديل</button><button type="button" data-delphoto="${esc(p.id)}">حذف</button></div>` : ''}</figure>`).join('')
     : '<p class="empty">مفيش صور لسه</p>';
   box.querySelectorAll('[data-photo]').forEach((el, i) => { if (i < 6 && !S.photoCache[el.dataset.photo]) loadPhoto(el, admin); });
@@ -649,6 +762,22 @@ $('#foodForm').onsubmit = async e => {
     $('#foItems').value = ''; $('#foHunger').value = ''; toast('اتسجّلت'); await loadDash();
   } catch (er) {} finally { busy(b, false); }
 };
+$('#wkForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = $('#wkFile').files[0], btn = e.submitter || $('#wkForm button[type=submit]');
+  if (f && !$('#wkConfirm').checked) { toast('علّم على التأكيد إن الصورة مفيهاش أي شخص', true); return; }
+  busy(btn, true);
+  try {
+    const p = { activity: $('#wkAct').value, minutes: $('#wkMin').value, note: $('#wkNote').value };
+    if (f) { p.dataUrl = await toJpeg(f); p.noPerson = true; }
+    await api('addWorkout', p);
+    $('#wkForm').reset(); $('#wkConfirmWrap').classList.add('hide');
+    toast('اتسجّل النشاط'); await loadDash();
+  } catch (er) { if (er.message === 'type' || er.message === 'img') toast('الملف مش صورة صالحة', true); }
+  finally { busy(btn, false); }
+};
+$('#pfIntake').onclick = () => openIntake();
+$('#pfLogout').onclick = () => $('#logoutBtn').click();
 $('#cCompose').onsubmit = async e => {
   e.preventDefault(); const t = $('#cMsg').value.trim(); if (!t) return;
   try { const m = await api('sendMessage', { text: t }); $('#cMsg').value = ''; S.dash.messages.push(m); renderChat($('#cChat'), S.dash.messages, 'client'); } catch (er) {}
@@ -656,12 +785,13 @@ $('#cCompose').onsubmit = async e => {
 
 document.addEventListener('change', async e => {
   const el = e.target;
-  if (el.id === 'mcFile' || el.id === 'mealFile') {
+  if (el.id === 'wkFile') { $('#wkConfirmWrap').classList.toggle('hide', !(el.files && el.files[0])); if (!(el.files && el.files[0])) $('#wkConfirm').checked = false; }
+  if (el.id === 'mcFile' || el.id === 'mealFile' || el.id === 'taskMealFile') {
     const f = el.files && el.files[0]; if (!f) return;
     toast('جاري الرفع...');
     try {
       const dataUrl = await toJpeg(f);
-      await api('uploadPhoto', el.id === 'mcFile' ? { kind: 'meal', checkId: el.dataset.check, dataUrl } : { kind: 'meal', meal: $('#foMeal').value, dataUrl });
+      await api('uploadPhoto', el.id === 'mcFile' ? { kind: 'meal', checkId: el.dataset.check, dataUrl } : { kind: 'meal', meal: el.id === 'taskMealFile' ? 'صورة اليوم' : $('#foMeal').value, dataUrl });
       toast('وصلت الصورة للأخصائي'); await loadDash();
     } catch (er) { if (er.message === 'type' || er.message === 'img') toast('الملف مش صورة صالحة', true); }
     el.value = '';
@@ -682,6 +812,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.go) tab(t.dataset.go);
   if (t.id === 'withdrawPub') { try { await api('withdrawPublish'); S.me.publishConsent = false; toast('اتسحبت موافقة النشر'); renderClient(); } catch (er) {} }
   if (t.id === 'mcSkip') { try { await api('skipCheck', { checkId: t.dataset.check }); toast('اتسجّل التخطّي'); await loadDash(); } catch (er) {} }
+  if (t.dataset.delwk) { try { await api('deleteWorkout', { workoutId: t.dataset.delwk }); await loadDash(); } catch (er) {} }
   if (t.dataset.delfood) { try { await api('deleteFoodLog', { id: t.dataset.delfood }); await loadDash(); } catch (er) {} }
   if (t.dataset.plan) { busy(t, true); try { const d = await api(S.role === 'admin' ? 'adminGetPlan' : 'getPlan', { planId: t.dataset.plan }); downloadDataUrl(d.dataUrl, d.title); } catch (er) {} finally { busy(t, false); } }
   if (t.dataset.photo) loadPhoto(t, S.role === 'admin');
@@ -1056,6 +1187,15 @@ function renderDetail(){
     <div style="margin-top:8px"><button class="btn sm" data-act="saveSub" type="button">حفظ مدة المتابعة</button></div>
   </div>
   <div class="panel">
+    <div class="row between"><h3>الرياضة والمهام</h3><span class="small mut">آخر 7 أيام: صورة وجبة <b>${D.taskStats ? D.taskStats.mealDays : 0}</b> من 7 · رياضة <b>${D.taskStats ? D.taskStats.workoutDays : 0}</b>${p.exerciseDays ? ' من ' + p.exerciseDays : ''} أيام</span></div>
+    <div class="f2" style="margin-top:6px">
+      <div><label for="exTask">الرياضة المطلوبة (تظهر للعميل في المهام)</label><input id="exTask" type="text" maxlength="200" value="${esc(p.exerciseTask || '')}" placeholder="مثال: مشي ٣٠ دقيقة أو ٦ آلاف خطوة"></div>
+      <div><label for="exDays">عدد الأيام في الأسبوع</label><input id="exDays" type="number" min="0" max="7" value="${p.exerciseDays ?? ''}" placeholder="مثال: 4"></div>
+    </div>
+    <div style="margin-top:8px"><button class="btn sm" data-act="saveEx" type="button">حفظ الرياضة المطلوبة</button></div>
+    <ul class="list" style="margin-top:8px">${(D.workouts || []).slice().reverse().slice(0, 10).map(w => `<li class="row between"><span><b>${esc(w.activity)}</b> · ${fmt(w.minutes)} دقيقة${w.note ? ' · ' + esc(w.note) : ''}${w.photoId ? ' · <small class="mut">بصورة في المعرض</small>' : ''}</span><small class="mut">${esc(w.day)}</small></li>`).join('') || '<li class="empty">مفيش تسجيلات رياضة لسه</li>'}</ul>
+  </div>
+  <div class="panel">
     <div class="row between"><h3>المكملات</h3>${D.suppStats && D.suppStats.pct != null ? `<span class="small mut">الالتزام آخر 7 أيام: <b>${D.suppStats.pct}%</b> (${D.suppStats.taken} من ${D.suppStats.expected})</span>` : ''}</div>
     <ul class="list">${(D.supps || []).map(x => `<li class="row between"><span><b>${esc(x.name)}</b>${x.dose ? ' · ' + esc(x.dose) : ''}<br><small class="mut">${x.times.map(esc).join(' · ')}${x.note ? ' · ' + esc(x.note) : ''}</small></span><button class="btn ghost sm" data-act="delSupp" data-id="${esc(x.id)}" type="button" style="color:var(--pom)">حذف</button></li>`).join('') || '<li class="empty">مفيش مكملات</li>'}</ul>
     <div class="f2" style="margin-top:8px">
@@ -1170,6 +1310,8 @@ async function adminClick(t){
       busy(t, true); await api('adminUpdateClient', { clientId: id, ...readClientForm(), isMinor: $('#nMinor').checked, guardianName: $('#nGuard').value }); closeModal(); toast('اتحفظ'); await loadList(); await openClient(id);
     } else if (act === 'intakeReviewed') {
       await api('adminIntakeReviewed', { clientId: id }); toast('اتسجلت المراجعة'); await loadList(); await openClient(id);
+    } else if (act === 'saveEx') {
+      busy(t, true); await api('adminUpdateClient', { clientId: id, exerciseTask: $('#exTask').value, exerciseDays: $('#exDays').value }); toast('اتحفظت الرياضة المطلوبة'); await openClient(id);
     } else if (act === 'saveSub') {
       busy(t, true); await api('adminUpdateClient', { clientId: id, subStart: $('#sStart').value, subEnd: $('#sEnd').value, paid: $('#sPaid').value }); toast('اتحفظت مدة المتابعة'); await loadList(); loadNotices(); await openClient(id);
     } else if (act === 'addSupp') {
